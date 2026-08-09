@@ -1,0 +1,1071 @@
+--========================================================--
+-- SIDNEY HUB
+--========================================================--
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local LocalizationService = game:GetService("LocalizationService")
+local LP = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+local Character = LP.Character or LP.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local RootPart = Character:WaitForChild("HumanoidRootPart")
+
+local Settings = {
+	Fly = false, FlySpeed = 50,
+	Speed = false, WalkSpeed = 50,
+	NoClip = false,
+	InfiniteJump = false,
+	JumpBoost = false, JumpPower = 100,
+	AntiAFK = false,
+	Aimlock = false, Aimbot = false,
+	Smoothness = 0.18,
+	FOV = 180,
+	MaxDistance = 2000,
+	TargetPart = "Head",
+	VisibleCheck = false,
+	TeamCheck = false,
+	Prediction = 0.12,
+	ESP = false,
+	ESP_TeamCheck = true,
+	ESP_Names = true,
+	ESP_Boxes = true,
+	ESP_MaxDistance = 1200
+}
+
+local SessionStart = tick()
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "SidneyHub"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.IgnoreGuiInset = true
+if syn and syn.protect_gui then syn.protect_gui(ScreenGui) end
+if gethui then ScreenGui.Parent = gethui() else ScreenGui.Parent = LP:WaitForChild("PlayerGui") end
+
+--========================================================--
+-- NEON RED LOADING SCREEN (UNCHANGED)
+--========================================================--
+local Loading = Instance.new("Frame")
+Loading.Size = UDim2.new(1,0,1,0)
+Loading.BackgroundColor3 = Color3.fromRGB(10,4,6)
+Loading.BorderSizePixel = 0
+Loading.ZIndex = 200
+Loading.Parent = ScreenGui
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1,0,0,80)
+Title.Position = UDim2.new(0,0,0.42,0)
+Title.BackgroundTransparency = 1
+Title.Text = "SIDNEY HUB"
+Title.TextColor3 = Color3.fromRGB(255,30,45)
+Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 54
+Title.ZIndex = 201
+Title.Parent = Loading
+
+local Sub = Instance.new("TextLabel")
+Sub.Size = UDim2.new(1,0,0,30)
+Sub.Position = UDim2.new(0,0,0.55,0)
+Sub.BackgroundTransparency = 1
+Sub.Text = "LOADING"
+Sub.TextColor3 = Color3.fromRGB(255,90,100)
+Sub.Font = Enum.Font.Code
+Sub.TextSize = 18
+Sub.ZIndex = 201
+Sub.Parent = Loading
+
+local pulse = true
+task.spawn(function()
+	while pulse and Loading and Loading.Parent do
+		TweenService:Create(Title, TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+			TextColor3 = Color3.fromRGB(255,100,110)
+		}):Play()
+		task.wait(0.6)
+		TweenService:Create(Title, TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+			TextColor3 = Color3.fromRGB(220,15,30)
+		}):Play()
+		task.wait(0.6)
+	end
+end)
+
+task.spawn(function()
+	local dots = {".", "..", "...", ""}
+	local i = 1
+	while pulse and Loading and Loading.Parent do
+		Sub.Text = "LOADING" .. dots[i]
+		i = i % 4 + 1
+		task.wait(0.35)
+	end
+end)
+
+--========================================================--
+-- MAIN UI
+--========================================================--
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Size = UDim2.new(0,580,0,420)
+Main.Position = UDim2.new(0.5,-290,0.5,-210)
+Main.BackgroundColor3 = Color3.fromRGB(12,12,15)
+Main.BorderSizePixel = 2
+Main.BorderColor3 = Color3.fromRGB(230,20,30)
+Main.Active = true
+Main.ZIndex = 6
+Main.Visible = false
+Main.Parent = ScreenGui
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Thickness = 2
+MainStroke.Color = Color3.fromRGB(230,20,30)
+MainStroke.Parent = Main
+
+-- Red Neon Pulse Animation on Main UI
+task.spawn(function()
+	while Main and Main.Parent do
+		TweenService:Create(MainStroke, TweenInfo.new(1.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+			Color = Color3.fromRGB(255,60,70)
+		}):Play()
+		task.wait(1.4)
+		TweenService:Create(MainStroke, TweenInfo.new(1.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+			Color = Color3.fromRGB(180,15,25)
+		}):Play()
+		task.wait(1.4)
+	end
+end)
+
+-- Red Animated Binary
+local BinaryBackground = Instance.new("Frame")
+BinaryBackground.Size = UDim2.new(1,0,1,0)
+BinaryBackground.BackgroundTransparency = 1
+BinaryBackground.ClipsDescendants = true
+BinaryBackground.ZIndex = 5
+BinaryBackground.Parent = Main
+
+local BinaryLabels = {}
+local function RandomBinary() return math.random(0,1) == 1 and "1" or "0" end
+
+for i = 1, 40 do
+	local Binary = Instance.new("TextLabel")
+	Binary.Size = UDim2.new(0, math.random(22,38), 0, math.random(90,200))
+	Binary.Position = UDim2.new(math.random()/100, 0, math.random(-30,100)/100, 0)
+	Binary.BackgroundTransparency = 1
+	Binary.TextColor3 = Color3.fromRGB(180,15,25)
+	Binary.TextTransparency = 0.25
+	Binary.Font = Enum.Font.Code
+	Binary.TextSize = math.random(11,16)
+	Binary.TextWrapped = true
+	Binary.TextYAlignment = Enum.TextYAlignment.Top
+	Binary.ZIndex = 5
+	local t = ""
+	for n = 1, math.random(8,18) do t = t .. RandomBinary() .. "\n" end
+	Binary.Text = t
+	Binary.Parent = BinaryBackground
+	table.insert(BinaryLabels, Binary)
+end
+
+task.spawn(function()
+	while Main and Main.Parent do
+		for _, b in ipairs(BinaryLabels) do
+			if b and b.Parent then
+				local p = b.Position
+				b.Position = UDim2.new(p.X.Scale, p.X.Offset, p.Y.Scale + 0.0045, p.Y.Offset)
+				if math.random(1,3) == 1 then
+					local t = ""
+					for n = 1, math.random(8,18) do t = t .. RandomBinary() .. "\n" end
+					b.Text = t
+				end
+				if b.Position.Y.Scale > 1.1 then
+					b.Position = UDim2.new(math.random()/100, 0, -0.3, 0)
+				end
+			end
+		end
+		task.wait(0.04)
+	end
+end)
+
+-- Title bar
+local TitleBar = Instance.new("TextLabel")
+TitleBar.Size = UDim2.new(1,0,0,40)
+TitleBar.BackgroundColor3 = Color3.fromRGB(25,10,12)
+TitleBar.Text = " // SIDNEY HUB"
+TitleBar.TextColor3 = Color3.fromRGB(255,40,50)
+TitleBar.Font = Enum.Font.GothamBold
+TitleBar.TextSize = 14
+TitleBar.TextXAlignment = Enum.TextXAlignment.Left
+TitleBar.ZIndex = 8
+TitleBar.Parent = Main
+
+local TitleLine = Instance.new("Frame")
+TitleLine.Size = UDim2.new(1,0,0,2)
+TitleLine.Position = UDim2.new(0,0,0,40)
+TitleLine.BackgroundColor3 = Color3.fromRGB(230,20,30)
+TitleLine.BorderSizePixel = 0
+TitleLine.ZIndex = 8
+TitleLine.Parent = Main
+
+-- Neon pulse on title line
+task.spawn(function()
+	while TitleLine and TitleLine.Parent do
+		TweenService:Create(TitleLine, TweenInfo.new(1.3, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+			BackgroundColor3 = Color3.fromRGB(255,70,80)
+		}):Play()
+		task.wait(1.3)
+		TweenService:Create(TitleLine, TweenInfo.new(1.3, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+			BackgroundColor3 = Color3.fromRGB(180,15,25)
+		}):Play()
+		task.wait(1.3)
+	end
+end)
+
+-- Minimize
+local Minimize = Instance.new("TextButton")
+Minimize.Text = "-"
+Minimize.Size = UDim2.new(0,30,0,30)
+Minimize.Position = UDim2.new(1,-35,0,5)
+Minimize.BackgroundTransparency = 1
+Minimize.TextColor3 = Color3.fromRGB(255,40,50)
+Minimize.Font = Enum.Font.GothamBold
+Minimize.TextSize = 18
+Minimize.ZIndex = 9
+Minimize.Parent = Main
+
+-- Neon Red "S" Logo (UNCHANGED)
+local OpenButton = Instance.new("TextButton")
+OpenButton.Size = UDim2.new(0,78,0,78)
+OpenButton.Position = UDim2.new(0,16,0.5,-39)
+OpenButton.BackgroundColor3 = Color3.fromRGB(18,6,8)
+OpenButton.Text = "S"
+OpenButton.TextColor3 = Color3.fromRGB(255,40,55)
+OpenButton.Font = Enum.Font.GothamBlack
+OpenButton.TextSize = 40
+OpenButton.Visible = false
+OpenButton.AutoButtonColor = false
+OpenButton.ZIndex = 20
+OpenButton.Parent = ScreenGui
+
+Instance.new("UICorner", OpenButton).CornerRadius = UDim.new(0,16)
+local OpenStroke = Instance.new("UIStroke", OpenButton)
+OpenStroke.Thickness = 3
+OpenStroke.Color = Color3.fromRGB(255,30,45)
+
+task.spawn(function()
+	while true do
+		if OpenButton.Visible then
+			TweenService:Create(OpenStroke, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+				Color = Color3.fromRGB(255,90,100)
+			}):Play()
+			task.wait(1.1)
+			TweenService:Create(OpenStroke, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+				Color = Color3.fromRGB(200,15,30)
+			}):Play()
+			task.wait(1.1)
+		else
+			task.wait(0.5)
+		end
+	end
+end)
+
+-- Main Page
+local MainPage = Instance.new("Frame")
+MainPage.Size = UDim2.new(1,0,1,-42)
+MainPage.Position = UDim2.new(0,0,0,42)
+MainPage.BackgroundTransparency = 1
+MainPage.ZIndex = 7
+MainPage.Parent = Main
+
+-- Left Categories
+local LeftPanel = Instance.new("Frame")
+LeftPanel.Size = UDim2.new(0,160,1,-10)
+LeftPanel.Position = UDim2.new(0,10,0,5)
+LeftPanel.BackgroundColor3 = Color3.fromRGB(20,15,17)
+LeftPanel.BorderSizePixel = 0
+LeftPanel.ZIndex = 7
+LeftPanel.Parent = MainPage
+Instance.new("UIStroke", LeftPanel).Color = Color3.fromRGB(100,15,20)
+
+local CategoryTitle = Instance.new("TextLabel")
+CategoryTitle.Size = UDim2.new(1,-16,0,28)
+CategoryTitle.Position = UDim2.new(0,8,0,8)
+CategoryTitle.BackgroundTransparency = 1
+CategoryTitle.Text = "CATEGORIES"
+CategoryTitle.TextColor3 = Color3.fromRGB(255,40,50)
+CategoryTitle.Font = Enum.Font.GothamBold
+CategoryTitle.TextSize = 13
+CategoryTitle.TextXAlignment = Enum.TextXAlignment.Left
+CategoryTitle.ZIndex = 8
+CategoryTitle.Parent = LeftPanel
+
+local CatLine = Instance.new("Frame")
+CatLine.Size = UDim2.new(1,-16,0,1)
+CatLine.Position = UDim2.new(0,8,0,36)
+CatLine.BackgroundColor3 = Color3.fromRGB(120,20,25)
+CatLine.BorderSizePixel = 0
+CatLine.ZIndex = 8
+CatLine.Parent = LeftPanel
+
+local function CreateCategoryButton(name, iconId, yPos)
+	local Btn = Instance.new("TextButton")
+	Btn.Size = UDim2.new(1,-16,0,40)
+	Btn.Position = UDim2.new(0,8,0,yPos)
+	Btn.BackgroundColor3 = Color3.fromRGB(25,15,17)
+	Btn.BorderSizePixel = 0
+	Btn.Text = ""
+	Btn.AutoButtonColor = false
+	Btn.ZIndex = 9
+	Btn.Parent = LeftPanel
+
+	local Stroke = Instance.new("UIStroke")
+	Stroke.Thickness = 1
+	Stroke.Color = Color3.fromRGB(120,20,25)
+	Stroke.Parent = Btn
+
+	local Icon = Instance.new("ImageLabel")
+	Icon.Size = UDim2.new(0,17,0,17)
+	Icon.Position = UDim2.new(0,10,0.5,-8.5)
+	Icon.BackgroundTransparency = 1
+	Icon.Image = iconId
+	Icon.ImageColor3 = Color3.fromRGB(255,50,60)
+	Icon.ScaleType = Enum.ScaleType.Fit
+	Icon.ZIndex = 10
+	Icon.Parent = Btn
+
+	local Label = Instance.new("TextLabel")
+	Label.Size = UDim2.new(1,-40,1,0)
+	Label.Position = UDim2.new(0,34,0,0)
+	Label.BackgroundTransparency = 1
+	Label.Text = name
+	Label.TextColor3 = Color3.fromRGB(230,50,60)
+	Label.Font = Enum.Font.Code
+	Label.TextSize = 12
+	Label.TextXAlignment = Enum.TextXAlignment.Left
+	Label.ZIndex = 10
+	Label.Parent = Btn
+
+	return Btn, Stroke, Label, Icon
+end
+
+local HUB_ICON      = "rbxassetid://135835697645851"
+local HOME_ICON     = "rbxassetid://6031097226"
+local COMBAT_ICON   = "rbxassetid://10734975486"
+local EMOTES_ICON   = "rbxassetid://10747373176"
+local TELEPORT_ICON = "rbxassetid://6031075931"
+local ESP_ICON      = "rbxassetid://6034287594"
+local CREDITS_ICON  = "rbxassetid://6031094662"   -- proper star / credits icon
+
+local HubBtn, HubStroke, HubLabel, HubIcon = CreateCategoryButton("SIDNEY HUB", HUB_ICON, 44)
+local HomeBtn, HomeStroke, HomeLabel, HomeIcon = CreateCategoryButton("HOME", HOME_ICON, 90)
+local CombatBtn, CombatStroke, CombatLabel, CombatIcon = CreateCategoryButton("COMBAT", COMBAT_ICON, 136)
+local EmotesBtn, EmotesStroke, EmotesLabel, EmotesIcon = CreateCategoryButton("EMOTES", EMOTES_ICON, 182)
+local TeleportBtn, TeleportStroke, TeleportLabel, TeleportIcon = CreateCategoryButton("TELEPORT", TELEPORT_ICON, 228)
+local ESPBtn, ESPStroke, ESPLabel, ESPIcon = CreateCategoryButton("ESP", ESP_ICON, 274)
+local CreditsBtn, CreditsStroke, CreditsLabel, CreditsIcon = CreateCategoryButton("CREDITS", CREDITS_ICON, 320)
+
+local function SetActiveCategory(btn, stroke, label, icon)
+	for _,v in pairs({HubBtn,HomeBtn,CombatBtn,EmotesBtn,TeleportBtn,ESPBtn,CreditsBtn}) do v.BackgroundColor3 = Color3.fromRGB(25,15,17) end
+	for _,v in pairs({HubStroke,HomeStroke,CombatStroke,EmotesStroke,TeleportStroke,ESPStroke,CreditsStroke}) do v.Color = Color3.fromRGB(120,20,25) end
+	for _,v in pairs({HubLabel,HomeLabel,CombatLabel,EmotesLabel,TeleportLabel,ESPLabel,CreditsLabel}) do v.TextColor3 = Color3.fromRGB(230,50,60) end
+	for _,v in pairs({HubIcon,HomeIcon,CombatIcon,EmotesIcon,TeleportIcon,ESPIcon,CreditsIcon}) do v.ImageColor3 = Color3.fromRGB(255,50,60) end
+	btn.BackgroundColor3 = Color3.fromRGB(40,18,22)
+	stroke.Color = Color3.fromRGB(230,20,30)
+	label.TextColor3 = Color3.fromRGB(255,80,90)
+	icon.ImageColor3 = Color3.fromRGB(255,80,90)
+end
+
+-- Right content
+local RightPanel = Instance.new("Frame")
+RightPanel.Size = UDim2.new(0,380,1,-10)
+RightPanel.Position = UDim2.new(0,185,0,5)
+RightPanel.BackgroundTransparency = 1
+RightPanel.ZIndex = 7
+RightPanel.Parent = MainPage
+
+local Buttons = Instance.new("ScrollingFrame")
+Buttons.Size = UDim2.new(1,0,1,0)
+Buttons.BackgroundTransparency = 1
+Buttons.BorderSizePixel = 0
+Buttons.ScrollBarThickness = 3
+Buttons.ScrollBarImageColor3 = Color3.fromRGB(230,20,30)
+Buttons.CanvasSize = UDim2.new(0,0,0,700)
+Buttons.ZIndex = 7
+Buttons.Parent = RightPanel
+Instance.new("UIListLayout", Buttons).Padding = UDim.new(0,8)
+
+local function ClearButtons()
+	for _,c in ipairs(Buttons:GetChildren()) do
+		if not c:IsA("UIListLayout") then c:Destroy() end
+	end
+end
+
+local function UpdateButton(b, name, on)
+	local s = b:FindFirstChildOfClass("UIStroke")
+	if on then
+		b.Text = "[ + ] "..name.." : ON"
+		b.BackgroundColor3 = Color3.fromRGB(20,100,35)
+		b.TextColor3 = Color3.fromRGB(100,255,120)
+		if s then s.Color = Color3.fromRGB(50,200,70) end
+	else
+		b.Text = "[ - ] "..name
+		b.BackgroundColor3 = Color3.fromRGB(25,15,17)
+		b.TextColor3 = Color3.fromRGB(230,50,60)
+		if s then s.Color = Color3.fromRGB(120,20,25) end
+	end
+end
+
+local function CreateButton(name, key, cb)
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(1,-10,0,40)
+	b.BackgroundColor3 = Color3.fromRGB(25,15,17)
+	b.BorderSizePixel = 0
+	b.TextColor3 = Color3.fromRGB(230,50,60)
+	b.Font = Enum.Font.Code
+	b.TextSize = 13
+	b.AutoButtonColor = false
+	b.ZIndex = 9
+	b.Parent = Buttons
+	local s = Instance.new("UIStroke", b)
+	s.Thickness = 1
+	s.Color = Color3.fromRGB(120,20,25)
+	UpdateButton(b, name, Settings[key])
+	b.Activated:Connect(function()
+		cb()
+		UpdateButton(b, name, Settings[key])
+	end)
+	return b
+end
+
+-- Executor + Region
+local function GetExecutorName()
+	local n = "Unknown"
+	pcall(function()
+		if identifyexecutor then n = identifyexecutor()
+		elseif getexecutorname then n = getexecutorname()
+		elseif syn then n = "Synapse"
+		elseif fluxus then n = "Fluxus"
+		elseif KRNL_LOADED then n = "KRNL"
+		elseif getgenv().delta then n = "Delta"
+		elseif getgenv().Codex then n = "Codex"
+		elseif getgenv().Arceus then n = "Arceus X"
+		end
+	end)
+	return n
+end
+local ExecutorName = GetExecutorName()
+
+local Region = "Unknown"
+pcall(function()
+	Region = LocalizationService:GetCountryRegionForPlayerAsync(LP) or "Unknown"
+end)
+
+-- FPS
+local FPS, frames, last = 60, 0, tick()
+RunService.RenderStepped:Connect(function()
+	frames += 1
+	if tick() - last >= 1 then
+		FPS = frames
+		frames = 0
+		last = tick()
+	end
+end)
+
+-- Simple Free Fly
+local FlyVelocity, FlyGyro, FlyConnection
+
+local function StopFly()
+	if FlyConnection then FlyConnection:Disconnect() FlyConnection = nil end
+	if FlyVelocity then FlyVelocity:Destroy() FlyVelocity = nil end
+	if FlyGyro then FlyGyro:Destroy() FlyGyro = nil end
+end
+
+local function StartFly()
+	StopFly()
+	if not RootPart or not Humanoid then return end
+
+	FlyVelocity = Instance.new("BodyVelocity")
+	FlyVelocity.MaxForce = Vector3.new(1e6, 1e6, 1e6)
+	FlyVelocity.P = 10000
+	FlyVelocity.Velocity = Vector3.zero
+	FlyVelocity.Parent = RootPart
+
+	FlyGyro = Instance.new("BodyGyro")
+	FlyGyro.MaxTorque = Vector3.new(1e6, 1e6, 1e6)
+	FlyGyro.P = 10000
+	FlyGyro.D = 500
+	FlyGyro.CFrame = RootPart.CFrame
+	FlyGyro.Parent = RootPart
+
+	FlyConnection = RunService.RenderStepped:Connect(function()
+		if not Settings.Fly or not RootPart then
+			StopFly()
+			return
+		end
+
+		local cam = workspace.CurrentCamera
+		if not cam then return end
+
+		local look = cam.CFrame.LookVector
+		local move = Humanoid.MoveDirection
+		local horizontal = Vector3.new(move.X, 0, move.Z)
+
+		local direction = look
+		if horizontal.Magnitude > 0.1 then
+			local right = cam.CFrame.RightVector
+			direction = direction + (right * horizontal.X) + (Vector3.new(look.X, 0, look.Z).Unit * horizontal.Z)
+		end
+
+		if direction.Magnitude > 0 then
+			direction = direction.Unit
+		end
+
+		FlyVelocity.Velocity = direction * Settings.FlySpeed
+
+		local flatLook = Vector3.new(look.X, 0, look.Z)
+		if flatLook.Magnitude > 0.1 then
+			FlyGyro.CFrame = CFrame.lookAt(RootPart.Position, RootPart.Position + flatLook.Unit)
+		end
+	end)
+end
+
+-- Aim System
+local currentTarget = nil
+
+local function getTargetPart(char)
+	if not char then return nil end
+	return char:FindFirstChild("Head") 
+		or char:FindFirstChild("HumanoidRootPart") 
+		or char:FindFirstChild("UpperTorso") 
+		or char:FindFirstChild("Torso")
+		or char:FindFirstChildWhichIsA("BasePart")
+end
+
+local function isValidTarget(plr)
+	if plr == LP or not plr.Character then return false end
+	local hum = plr.Character:FindFirstChildOfClass("Humanoid")
+	if not hum or hum.Health <= 0 then return false end
+	if Settings.TeamCheck and plr.Team and LP.Team and plr.Team == LP.Team then return false end
+	local part = getTargetPart(plr.Character)
+	if not part then return false end
+	if (part.Position - RootPart.Position).Magnitude > Settings.MaxDistance then return false end
+	return part
+end
+
+local function getClosestTarget()
+	local closest = nil
+	local shortest = math.huge
+	local center = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+	local maxScreenDist = Camera.ViewportSize.Y * 0.55
+
+	for _, plr in ipairs(Players:GetPlayers()) do
+		local part = isValidTarget(plr)
+		if part then
+			local screenPos, onScreen = Camera:WorldToViewportPoint(part.Position)
+			if onScreen and screenPos.Z > 0 then
+				local screenDist = (Vector2.new(screenPos.X, screenPos.Y) - center).Magnitude
+				if screenDist < maxScreenDist and screenDist < shortest then
+					shortest = screenDist
+					closest = part
+				end
+			end
+		end
+	end
+	return closest
+end
+
+RunService.RenderStepped:Connect(function()
+	if not (Settings.Aimlock or Settings.Aimbot) then
+		currentTarget = nil
+		return
+	end
+
+	currentTarget = getClosestTarget()
+
+	if currentTarget and currentTarget.Parent then
+		local targetPos = currentTarget.Position
+		local vel = currentTarget.AssemblyLinearVelocity or currentTarget.Velocity or Vector3.zero
+		targetPos = targetPos + (vel * Settings.Prediction)
+
+		local goal = CFrame.lookAt(Camera.CFrame.Position, targetPos)
+
+		if Settings.Aimbot then
+			Camera.CFrame = Camera.CFrame:Lerp(goal, 0.75)
+		else
+			Camera.CFrame = Camera.CFrame:Lerp(goal, Settings.Smoothness)
+		end
+	end
+end)
+
+-- ESP
+local ESPFolder = Instance.new("Folder")
+ESPFolder.Name = "SidneyESP"
+ESPFolder.Parent = ScreenGui
+
+local ESPObjects = {}
+
+local function ClearESP()
+	for _, obj in pairs(ESPObjects) do
+		if obj and obj.Parent then obj:Destroy() end
+	end
+	table.clear(ESPObjects)
+end
+
+local function CreateESP(plr)
+	if plr == LP then return end
+	if not plr.Character then return end
+
+	local char = plr.Character
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local root = char:FindFirstChild("HumanoidRootPart")
+	if not hum or not root or hum.Health <= 0 then return end
+
+	if Settings.ESP_TeamCheck and plr.Team and LP.Team and plr.Team == LP.Team then return end
+	if (root.Position - RootPart.Position).Magnitude > Settings.ESP_MaxDistance then return end
+
+	if Settings.ESP_Boxes then
+		local hl = Instance.new("Highlight")
+		hl.Adornee = char
+		hl.FillColor = Color3.fromRGB(255, 40, 50)
+		hl.OutlineColor = Color3.fromRGB(255, 80, 90)
+		hl.FillTransparency = 0.7
+		hl.OutlineTransparency = 0
+		hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+		hl.Parent = ESPFolder
+		table.insert(ESPObjects, hl)
+	end
+
+	if Settings.ESP_Names then
+		local bill = Instance.new("BillboardGui")
+		bill.Adornee = root
+		bill.Size = UDim2.new(0, 200, 0, 40)
+		bill.StudsOffset = Vector3.new(0, 3, 0)
+		bill.AlwaysOnTop = true
+		bill.Parent = ESPFolder
+
+		local nameLabel = Instance.new("TextLabel")
+		nameLabel.Size = UDim2.new(1,0,1,0)
+		nameLabel.BackgroundTransparency = 1
+		nameLabel.Text = plr.Name
+		nameLabel.TextColor3 = Color3.fromRGB(255, 50, 60)
+		nameLabel.Font = Enum.Font.GothamBold
+		nameLabel.TextSize = 14
+		nameLabel.TextStrokeTransparency = 0.5
+		nameLabel.Parent = bill
+
+		table.insert(ESPObjects, bill)
+	end
+end
+
+local function UpdateESP()
+	ClearESP()
+	if not Settings.ESP then return end
+	for _, plr in ipairs(Players:GetPlayers()) do
+		CreateESP(plr)
+	end
+end
+
+RunService.Heartbeat:Connect(function()
+	if Settings.ESP then
+		UpdateESP()
+	else
+		ClearESP()
+	end
+end)
+
+-- Category loaders
+local function LoadSidneyHub()
+	ClearButtons()
+	SetActiveCategory(HubBtn, HubStroke, HubLabel, HubIcon)
+
+	local Card = Instance.new("Frame")
+	Card.Size = UDim2.new(1,-10,0,310)
+	Card.BackgroundColor3 = Color3.fromRGB(20,15,17)
+	Card.BorderSizePixel = 0
+	Card.ZIndex = 8
+	Card.Parent = Buttons
+	Instance.new("UIStroke", Card).Color = Color3.fromRGB(100,15,20)
+
+	local Avatar = Instance.new("ImageLabel")
+	Avatar.Size = UDim2.new(0,90,0,90)
+	Avatar.Position = UDim2.new(0.5,-45,0,18)
+	Avatar.BackgroundColor3 = Color3.fromRGB(10,10,12)
+	Avatar.BorderSizePixel = 0
+	Avatar.ZIndex = 9
+	Avatar.Parent = Card
+	Instance.new("UIStroke", Avatar).Color = Color3.fromRGB(230,20,30)
+	Instance.new("UIStroke", Avatar).Thickness = 2
+
+	task.spawn(function()
+		local ok, img = pcall(function()
+			return Players:GetUserThumbnailAsync(LP.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+		end)
+		if ok and img then Avatar.Image = img end
+	end)
+
+	local NameL = Instance.new("TextLabel")
+	NameL.Size = UDim2.new(1,-20,0,26)
+	NameL.Position = UDim2.new(0,10,0,118)
+	NameL.BackgroundTransparency = 1
+	NameL.Text = LP.Name
+	NameL.TextColor3 = Color3.fromRGB(255,255,255)
+	NameL.Font = Enum.Font.GothamBold
+	NameL.TextSize = 17
+	NameL.ZIndex = 9
+	NameL.Parent = Card
+
+	local ExecL = Instance.new("TextLabel")
+	ExecL.Size = UDim2.new(1,-20,0,20)
+	ExecL.Position = UDim2.new(0,10,0,148)
+	ExecL.BackgroundTransparency = 1
+	ExecL.Text = "Executor: " .. ExecutorName
+	ExecL.TextColor3 = Color3.fromRGB(200,200,210)
+	ExecL.Font = Enum.Font.Code
+	ExecL.TextSize = 12
+	ExecL.ZIndex = 9
+	ExecL.Parent = Card
+
+	local RegionL = Instance.new("TextLabel")
+	RegionL.Size = UDim2.new(1,-20,0,20)
+	RegionL.Position = UDim2.new(0,10,0,170)
+	RegionL.BackgroundTransparency = 1
+	RegionL.Text = "Region: " .. Region
+	RegionL.TextColor3 = Color3.fromRGB(80,160,255)
+	RegionL.Font = Enum.Font.Code
+	RegionL.TextSize = 12
+	RegionL.ZIndex = 9
+	RegionL.Parent = Card
+
+	local FPSL = Instance.new("TextLabel")
+	FPSL.Size = UDim2.new(1,-20,0,20)
+	FPSL.Position = UDim2.new(0,10,0,192)
+	FPSL.BackgroundTransparency = 1
+	FPSL.Text = "FPS: " .. FPS
+	FPSL.TextColor3 = Color3.fromRGB(150,255,150)
+	FPSL.Font = Enum.Font.Code
+	FPSL.TextSize = 12
+	FPSL.ZIndex = 9
+	FPSL.Parent = Card
+
+	local SessionL = Instance.new("TextLabel")
+	SessionL.Size = UDim2.new(1,-20,0,20)
+	SessionL.Position = UDim2.new(0,10,0,214)
+	SessionL.BackgroundTransparency = 1
+	SessionL.Text = "Session: 00:00"
+	SessionL.TextColor3 = Color3.fromRGB(180,100,255)
+	SessionL.Font = Enum.Font.Code
+	SessionL.TextSize = 12
+	SessionL.ZIndex = 9
+	SessionL.Parent = Card
+
+	local conn
+	conn = RunService.Heartbeat:Connect(function()
+		if not FPSL.Parent then conn:Disconnect() return end
+		FPSL.Text = "FPS: " .. FPS
+		local elapsed = math.floor(tick() - SessionStart)
+		local mins = math.floor(elapsed / 60)
+		local secs = elapsed % 60
+		SessionL.Text = string.format("Session: %02d:%02d", mins, secs)
+	end)
+end
+
+local function LoadHome()
+	ClearButtons()
+	SetActiveCategory(HomeBtn, HomeStroke, HomeLabel, HomeIcon)
+	CreateButton("FLY ENGINE", "Fly", function()
+		Settings.Fly = not Settings.Fly
+		if Settings.Fly then StartFly() else StopFly() end
+	end)
+	CreateButton("SPEED MOD", "Speed", function()
+		Settings.Speed = not Settings.Speed
+		if not Settings.Speed then Humanoid.WalkSpeed = 16 end
+	end)
+	CreateButton("NOCLIP", "NoClip", function() Settings.NoClip = not Settings.NoClip end)
+	CreateButton("INF JUMP", "InfiniteJump", function() Settings.InfiniteJump = not Settings.InfiniteJump end)
+	CreateButton("JUMP AMP", "JumpBoost", function()
+		Settings.JumpBoost = not Settings.JumpBoost
+		Humanoid.UseJumpPower = true
+		Humanoid.JumpPower = Settings.JumpBoost and Settings.JumpPower or 50
+	end)
+	CreateButton("ANTI-AFK", "AntiAFK", function() Settings.AntiAFK = not Settings.AntiAFK end)
+end
+
+local function LoadCombat()
+	ClearButtons()
+	SetActiveCategory(CombatBtn, CombatStroke, CombatLabel, CombatIcon)
+	CreateButton("AIMLOCK", "Aimlock", function()
+		Settings.Aimlock = not Settings.Aimlock
+		if Settings.Aimlock then Settings.Aimbot = false end
+	end)
+	CreateButton("AIMBOT", "Aimbot", function()
+		Settings.Aimbot = not Settings.Aimbot
+		if Settings.Aimbot then Settings.Aimlock = false end
+	end)
+end
+
+local EmotesLoaded = false
+local function LoadEmotes()
+	ClearButtons()
+	SetActiveCategory(EmotesBtn, EmotesStroke, EmotesLabel, EmotesIcon)
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(1,-10,0,50)
+	b.BackgroundColor3 = Color3.fromRGB(25,15,17)
+	b.BorderSizePixel = 0
+	b.Text = EmotesLoaded and "[ + ] EMOTES LOADED" or "[ + ] OPEN EMOTES"
+	b.TextColor3 = EmotesLoaded and Color3.fromRGB(100,255,120) or Color3.fromRGB(230,50,60)
+	b.Font = Enum.Font.Code
+	b.TextSize = 14
+	b.AutoButtonColor = false
+	b.ZIndex = 9
+	b.Parent = Buttons
+	local s = Instance.new("UIStroke", b)
+	s.Thickness = 1
+	s.Color = EmotesLoaded and Color3.fromRGB(50,200,70) or Color3.fromRGB(120,20,25)
+	b.Activated:Connect(function()
+		if EmotesLoaded then return end
+		b.Text = "[ ... ] LOADING"
+		local ok = pcall(function()
+			loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-AFEM-Max-Open-Alpha-50210"))()
+		end)
+		if ok then
+			EmotesLoaded = true
+			b.Text = "[ + ] EMOTES LOADED"
+			b.TextColor3 = Color3.fromRGB(100,255,120)
+			s.Color = Color3.fromRGB(50,200,70)
+		else
+			b.Text = "[ - ] LOAD FAILED"
+			task.wait(2)
+			b.Text = "[ + ] OPEN EMOTES"
+			b.TextColor3 = Color3.fromRGB(230,50,60)
+		end
+	end)
+end
+
+local function LoadTeleport()
+	ClearButtons()
+	SetActiveCategory(TeleportBtn, TeleportStroke, TeleportLabel, TeleportIcon)
+
+	local header = Instance.new("TextLabel")
+	header.Size = UDim2.new(1,-10,0,30)
+	header.BackgroundTransparency = 1
+	header.Text = "SELECT PLAYER TO TELEPORT"
+	header.TextColor3 = Color3.fromRGB(255,60,70)
+	header.Font = Enum.Font.Code
+	header.TextSize = 13
+	header.TextXAlignment = Enum.TextXAlignment.Left
+	header.ZIndex = 9
+	header.Parent = Buttons
+
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LP then
+			local b = Instance.new("TextButton")
+			b.Size = UDim2.new(1,-10,0,40)
+			b.BackgroundColor3 = Color3.fromRGB(25,15,17)
+			b.BorderSizePixel = 0
+			b.Text = "  →  " .. plr.Name
+			b.TextColor3 = Color3.fromRGB(230,50,60)
+			b.Font = Enum.Font.Code
+			b.TextSize = 13
+			b.TextXAlignment = Enum.TextXAlignment.Left
+			b.AutoButtonColor = false
+			b.ZIndex = 9
+			b.Parent = Buttons
+
+			local s = Instance.new("UIStroke", b)
+			s.Thickness = 1
+			s.Color = Color3.fromRGB(120,20,25)
+
+			b.Activated:Connect(function()
+				local targetChar = plr.Character
+				if targetChar and targetChar:FindFirstChild("HumanoidRootPart") and RootPart then
+					RootPart.CFrame = targetChar.HumanoidRootPart.CFrame * CFrame.new(0, 3, 0)
+				end
+			end)
+		end
+	end
+end
+
+local function LoadESP()
+	ClearButtons()
+	SetActiveCategory(ESPBtn, ESPStroke, ESPLabel, ESPIcon)
+
+	CreateButton("ESP MASTER", "ESP", function()
+		Settings.ESP = not Settings.ESP
+		if not Settings.ESP then ClearESP() end
+	end)
+
+	CreateButton("TEAM CHECK", "ESP_TeamCheck", function()
+		Settings.ESP_TeamCheck = not Settings.ESP_TeamCheck
+	end)
+
+	CreateButton("NAME ESP", "ESP_Names", function()
+		Settings.ESP_Names = not Settings.ESP_Names
+	end)
+
+	CreateButton("BOX ESP", "ESP_Boxes", function()
+		Settings.ESP_Boxes = not Settings.ESP_Boxes
+	end)
+end
+
+local function LoadCredits()
+	ClearButtons()
+	SetActiveCategory(CreditsBtn, CreditsStroke, CreditsLabel, CreditsIcon)
+
+	local Card = Instance.new("Frame")
+	Card.Size = UDim2.new(1,-10,0,340)
+	Card.BackgroundColor3 = Color3.fromRGB(20,15,17)
+	Card.BorderSizePixel = 0
+	Card.ZIndex = 8
+	Card.Parent = Buttons
+	Instance.new("UIStroke", Card).Color = Color3.fromRGB(100,15,20)
+
+	local Avatar = Instance.new("ImageLabel")
+	Avatar.Size = UDim2.new(0,90,0,90)
+	Avatar.Position = UDim2.new(0.5,-45,0,15)
+	Avatar.BackgroundColor3 = Color3.fromRGB(10,10,12)
+	Avatar.BorderSizePixel = 0
+	Avatar.ZIndex = 9
+	Avatar.Parent = Card
+	Instance.new("UIStroke", Avatar).Color = Color3.fromRGB(230,20,30)
+	Instance.new("UIStroke", Avatar).Thickness = 2
+
+	task.spawn(function()
+		local ok, img = pcall(function()
+			return Players:GetUserThumbnailAsync(4672401821, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+		end)
+		if ok and img then Avatar.Image = img end
+	end)
+
+	local NameL = Instance.new("TextLabel")
+	NameL.Size = UDim2.new(1,-20,0,24)
+	NameL.Position = UDim2.new(0,10,0,115)
+	NameL.BackgroundTransparency = 1
+	NameL.Text = "kingaxolotl1257"
+	NameL.TextColor3 = Color3.fromRGB(255,80,90)
+	NameL.Font = Enum.Font.GothamBold
+	NameL.TextSize = 16
+	NameL.ZIndex = 9
+	NameL.Parent = Card
+
+	local TitleL = Instance.new("TextLabel")
+	TitleL.Size = UDim2.new(1,-20,0,20)
+	TitleL.Position = UDim2.new(0,10,0,140)
+	TitleL.BackgroundTransparency = 1
+	TitleL.Text = "Creator of Sidney Hub"
+	TitleL.TextColor3 = Color3.fromRGB(200,200,210)
+	TitleL.Font = Enum.Font.Code
+	TitleL.TextSize = 12
+	TitleL.ZIndex = 9
+	TitleL.Parent = Card
+
+	local Thanks = Instance.new("TextLabel")
+	Thanks.Size = UDim2.new(1,-24,0,160)
+	Thanks.Position = UDim2.new(0,12,0,170)
+	Thanks.BackgroundTransparency = 1
+	Thanks.Text = "Thank you so much for using Sidney Hub!\n\nYour support means everything. Whether you just joined or have been here from the start, every single user helps make this project better.\n\nStay safe, have fun, and keep enjoying the features. More updates are always coming.\n\n- kingaxolotl1257"
+	Thanks.TextColor3 = Color3.fromRGB(220,220,230)
+	Thanks.Font = Enum.Font.Code
+	Thanks.TextSize = 12
+	Thanks.TextWrapped = true
+	Thanks.TextYAlignment = Enum.TextYAlignment.Top
+	Thanks.ZIndex = 9
+	Thanks.Parent = Card
+end
+
+HubBtn.Activated:Connect(LoadSidneyHub)
+HomeBtn.Activated:Connect(LoadHome)
+CombatBtn.Activated:Connect(LoadCombat)
+EmotesBtn.Activated:Connect(LoadEmotes)
+TeleportBtn.Activated:Connect(LoadTeleport)
+ESPBtn.Activated:Connect(LoadESP)
+CreditsBtn.Activated:Connect(LoadCredits)
+
+LoadSidneyHub()
+
+-- End loading
+task.delay(3, function()
+	pulse = false
+	Loading:Destroy()
+	Main.Visible = true
+end)
+
+-- Minimize / Drag
+Minimize.Activated:Connect(function()
+	Main.Visible = false
+	OpenButton.Visible = true
+end)
+OpenButton.Activated:Connect(function()
+	Main.Visible = true
+	OpenButton.Visible = false
+end)
+
+local dragging, dragInput, dragStart, startPos
+TitleBar.InputBegan:Connect(function(i)
+	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = i.Position
+		startPos = Main.Position
+		i.Changed:Connect(function() if i.UserInputState == Enum.UserInputState.End then dragging = false end end)
+	end
+end)
+TitleBar.InputChanged:Connect(function(i)
+	if i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch then
+		dragInput = i
+	end
+end)
+UIS.InputChanged:Connect(function(i)
+	if i == dragInput and dragging then
+		local d = i.Position - dragStart
+		Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+	end
+end)
+
+UIS.JumpRequest:Connect(function()
+	if Settings.InfiniteJump and Humanoid then
+		Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+	end
+end)
+
+RunService.Heartbeat:Connect(function()
+	if not Humanoid then return end
+	Humanoid.WalkSpeed = Settings.Speed and Settings.WalkSpeed or 16
+	Humanoid.UseJumpPower = true
+	if Settings.JumpBoost then Humanoid.JumpPower = Settings.JumpPower end
+end)
+
+RunService.Stepped:Connect(function()
+	if Settings.NoClip and Character then
+		for _,p in ipairs(Character:GetDescendants()) do
+			if p:IsA("BasePart") then p.CanCollide = false end
+		end
+	end
+end)
+
+LP.Idled:Connect(function()
+	if Settings.AntiAFK then
+		local vu = game:GetService("VirtualUser")
+		vu:CaptureController()
+		vu:ClickButton2(Vector2.new())
+	end
+end)
+
+LP.CharacterAdded:Connect(function(c)
+	Character = c
+	Humanoid = c:WaitForChild("Humanoid")
+	RootPart = c:WaitForChild("HumanoidRootPart")
+	task.wait(0.2)
+	if Settings.JumpBoost then
+		Humanoid.UseJumpPower = true
+		Humanoid.JumpPower = Settings.JumpPower
+	end
+	if Settings.Fly then StartFly() end
+	currentTarget = nil
+end)
+
+UIS.InputBegan:Connect(function(i, gp)
+	if gp then return end
+	if i.KeyCode == Enum.KeyCode.Insert then
+		Main.Visible = not Main.Visible
+		OpenButton.Visible = not Main.Visible
+	end
+end)
+
+print("Sidney Hub loaded")
